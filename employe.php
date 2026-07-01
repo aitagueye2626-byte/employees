@@ -57,34 +57,47 @@ $employes = [
 
 
 
-function obtenirDepartementsSansDoublons(array $listeEmployes): array {
+function obtenirDepartementsSansDoublons(array $listeEmployes): array
+{
     $departementsUniques = [];
 
     for ($i = 0; $i < count($listeEmployes); $i++) {
-        
-        $depPrincipal = $listeEmployes[$i]["departement"];
-        if (!in_array($depPrincipal, $departementsUniques)) {
-            $departementsUniques[] = $depPrincipal;
+
+        $existe = false;
+
+        for ($j = 0; $j < count($departementsUniques); $j++) {
+
+            if ($departementsUniques[$j]["nom"] == $listeEmployes[$i]["departement"]["nom"]) {
+                $existe = true;
+                break;
+            }
         }
 
-        $subs = $listeEmployes[$i]["subordonnes"];
-        for ($j = 0; $j < count($subs); $j++) {
-            
-            $depSub = $subs[$j]["departement"];
-            if (!in_array($depSub, $departementsUniques)) {
-                $departementsUniques[] = $depSub;
+        if ($existe == false) {
+            $departementsUniques[] = $listeEmployes[$i]["departement"];
+        }
+
+        $subordonnes = $listeEmployes[$i]["subordonnes"];
+
+        for ($k = 0; $k < count($subordonnes); $k++) {
+
+            $existe = false;
+
+            for ($l = 0; $l < count($departementsUniques); $l++) {
+
+                if ($departementsUniques[$l]["nom"] == $subordonnes[$k]["departement"]["nom"]) {
+                    $existe = true;
+                    break;
+                }
+            }
+
+            if ($existe == false) {
+                $departementsUniques[] = $subordonnes[$k]["departement"];
             }
         }
     }
 
     return $departementsUniques;
-}
-
-echo "\n--- Liste des départements uniques ---\n";
-$resultat = obtenirDepartementsSansDoublons($employes);
-
-for ($i = 0; $i < count($resultat); $i++) {
-    echo "Code : " . $resultat[$i]["code"] . " | Nom : " . $resultat[$i]["nom"] . "\n";
 }
 
 
